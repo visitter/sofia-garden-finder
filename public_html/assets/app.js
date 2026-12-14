@@ -48,10 +48,10 @@ function detailHTML(row){
  return (gs.length?'<table><thead><tr><th>Група</th>'+Object.entries(categories).map(([k,v])=>'<th class="'+(k===f.category?'selected-cat':'')+'">'+escapeHTML(v)+'</th>').join('')+'</tr></thead><tbody>'+gs.map(g=>'<tr><td lang="bg">'+escapeHTML(g.label)+'</td>'+Object.keys(categories).map(k=>'<td class="'+(k===f.category?'selected-cat':'')+'">'+value(g.spots[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="helper">Няма публикувани данни за групите за избрания филтър.</p>')+'<div class="detail-foot"><span>'+(row.detail?'Проверено: '+formatTime(row.detail.checkedAt)+' (София). ':'')+'Местата са по отделни категории за прием. — означава липса на данни.</span><a target="_blank" rel="noopener" href="https://kg.sofia.bg/#/kindergarten/'+row.id+'">Официална страница ↗</a></div>';
 }
 function reset(){for(const id of ['query','region','group','birthYear'])$(id).value='';$('minimum').value='0';$('onlyOpen').checked=false;$('period').value='current';$('category').value='general';$('sort').value='name';populateOptions();page=1;render();}
-async function getJSON(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error('Източникът не е достъпен');return r.json();}
+async function getJSON(path){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw new Error('Източникът не е достъпен');return r.json();}
 async function refresh(){
  if(busy)return;busy=true;$('refresh').disabled=true;
- try{const snapshot=await getJSON('api.php');rows=snapshot.rows;details=snapshot.details;refreshedAt=snapshot.checkedAt;refreshMeta=snapshot.refresh;populateOptions();busy=false;render();}
+ try{const snapshot=await getJSON('data/snapshot.json');rows=snapshot.rows;details=snapshot.details;refreshedAt=snapshot.checkedAt;refreshMeta=snapshot.refresh;populateOptions();busy=false;render();}
  catch{busy=false;render();$('notice').textContent='Неуспешно зареждане. Показани са последните налични данни. Опитайте отново след малко.';}
  finally{busy=false;$('refresh').disabled=false;}
 }
@@ -59,4 +59,4 @@ for(const id of ['query','region','period','group','birthYear','category','minim
 $('reset').addEventListener('click',reset);$('refresh').addEventListener('click',refresh);
 for(const [id,step] of [['prev',-1],['next',1]])$(id).addEventListener('click',()=>{page+=step;render();$('results').scrollIntoView({behavior:'smooth',block:'start'});});
 $('results').addEventListener('click',e=>{if(e.target.closest('[data-reset]'))return reset();const b=e.target.closest('[data-id]');if(!b)return;const id=Number(b.dataset.id),row=filtered.find(r=>r.id===id),box=$('detail-'+id);const expanded=b.getAttribute('aria-expanded')==='true';if(!expanded)box.innerHTML=detailHTML(row);box.hidden=expanded;b.setAttribute('aria-expanded',String(!expanded));b.textContent=expanded?'Виж групите ↓':'Скрий групите ↑';});
-(async()=>{try{const snapshot=await getJSON('api.php');rows=snapshot.rows;details=snapshot.details;refreshedAt=snapshot.checkedAt;refreshMeta=snapshot.refresh;populateOptions();render();}catch{$('updated').textContent='Данните не са достъпни';$('results').innerHTML='<div class="empty"><strong>Списъкът не можа да се зареди.</strong>Опитайте бутона „Зареди данните“ по-късно.</div>';$('prev').disabled=true;$('next').disabled=true;}})();
+(async()=>{try{const snapshot=await getJSON('data/snapshot.json');rows=snapshot.rows;details=snapshot.details;refreshedAt=snapshot.checkedAt;refreshMeta=snapshot.refresh;populateOptions();render();}catch{$('updated').textContent='Данните не са достъпни';$('results').innerHTML='<div class="empty"><strong>Списъкът не можа да се зареди.</strong>Опитайте бутона „Зареди данните“ по-късно.</div>';$('prev').disabled=true;$('next').disabled=true;}})();
