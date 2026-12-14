@@ -1,0 +1,7 @@
+# Let browsers revalidate the static snapshot after each publish.
+<IfModule mod_headers.c>
+    <Files "snapshot.json">
+        Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+        Header set X-Content-Type-Options "nosniff"
+    </Files>
+</IfModule>
