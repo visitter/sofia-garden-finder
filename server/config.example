@@ -4,6 +4,7 @@ FTP_HOST=REPLACE_WITH_GOOGIEHOST_FTP_HOSTNAME
 FTP_PORT=21
 FTP_USER=REPLACE_WITH_FTP_USERNAME
 FTP_PASSWORD='REPLACE_WITH_FTP_PASSWORD'
-# Path relative to the FTP account root; confirm it in File Manager/FTP client.
-FTP_REMOTE_DIR=/domains/sofia-garden-finder.com/little-steps-private/data
+# Public snapshot directory, relative to the FTP account root.
+# If the account is scoped directly to public_html/data, use FTP_REMOTE_DIR=/.
+FTP_REMOTE_DIR=/domains/sofia-garden-finder.com/public_html/data
 PHP_BIN=/usr/bin/php
